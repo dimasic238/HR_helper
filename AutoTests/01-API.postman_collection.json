@@ -1,0 +1,3142 @@
+{
+  "info": {
+    "name": "HR Helper • 70 отдельных запросов",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5781/api/v1"
+    },
+    {
+      "key": "allowProdWrites",
+      "value": "no"
+    },
+    {
+      "key": "login",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "newPassword",
+      "value": ""
+    },
+    {
+      "key": "term",
+      "value": "79"
+    },
+    {
+      "key": "candidate_ids",
+      "value": "3,4"
+    },
+    {
+      "key": "format",
+      "value": "pdf"
+    },
+    {
+      "key": "question_id",
+      "value": "1"
+    },
+    {
+      "key": "hr_id",
+      "value": ""
+    },
+    {
+      "key": "employee_id",
+      "value": ""
+    },
+    {
+      "key": "hr_phone",
+      "value": ""
+    },
+    {
+      "key": "blocked",
+      "value": "true"
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "candidate_id",
+      "value": ""
+    },
+    {
+      "key": "test_id",
+      "value": ""
+    },
+    {
+      "key": "assignment_id",
+      "value": ""
+    },
+    {
+      "key": "result_id",
+      "value": ""
+    },
+    {
+      "key": "map_id",
+      "value": ""
+    },
+    {
+      "key": "report_id",
+      "value": ""
+    },
+    {
+      "key": "note_id",
+      "value": ""
+    },
+    {
+      "key": "session_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — public"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "auth",
+      "item": [
+        {
+          "name": "POST /auth/login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — public",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{login}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — user",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — public",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "user_type",
+                  "type": "text",
+                  "value": "Demo"
+                },
+                {
+                  "key": "email",
+                  "type": "text",
+                  "value": "Demo"
+                },
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "Demo"
+                },
+                {
+                  "key": "surname",
+                  "type": "text",
+                  "value": "Demo"
+                },
+                {
+                  "key": "password",
+                  "type": "text",
+                  "value": "Demo"
+                },
+                {
+                  "key": "phone",
+                  "type": "text",
+                  "value": "Demo"
+                },
+                {
+                  "key": "hr_phone",
+                  "type": "text",
+                  "value": "Demo"
+                },
+                {
+                  "key": "vacancy",
+                  "type": "text",
+                  "value": "Demo"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /auth/me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — user"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dashboard",
+      "item": [
+        {
+          "name": "GET /dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "admin",
+      "item": [
+        {
+          "name": "GET /admin/users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/teams",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/teams",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/assessments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/assessments",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/export",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/export",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/users/{user_id}/password",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users/{{user_id}}/password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/users/{user_id}/password",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/admin/users/{{user_id}}/password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_password\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /admin/users/{user_id}",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/users/{{user_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/recruiters",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/recruiters?term={{term}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /admin/candidates/{candidate_id}/recruiter",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/candidates/{{candidate_id}}/recruiter",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_hr_id\": {{hr_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "candidates",
+      "item": [
+        {
+          "name": "GET /candidates",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidates",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /candidates/resumes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidates/resumes",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /candidates/options",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidates/options",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /candidates/{candidate_id}/hire",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/candidates/{{candidate_id}}/hire",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position\": \"QA\",\n  \"creativity\": 8,\n  \"tech_skills\": 8,\n  \"communication\": 7,\n  \"time_management\": 8,\n  \"teamwork\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /candidates/{candidate_id}/reject",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/candidates/{{candidate_id}}/reject",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /candidates/{candidate_id}/resume",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidates/{{candidate_id}}/resume",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — candidate hr admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /candidates/{candidate_id}/resume",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/candidates/{{candidate_id}}/resume",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — candidate",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "resume",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "comparisons",
+      "item": [
+        {
+          "name": "GET /comparisons",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/comparisons?candidate_ids={{candidate_ids}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /comparisons",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/comparisons",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selected_answers\": [\n    {\n      \"candidate_id\": \"{{candidate_id}}\",\n      \"question_id\": \"{{question_id}}\",\n      \"points\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /comparisons/options",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/comparisons/options",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "employees",
+      "item": [
+        {
+          "name": "GET /employees",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "employee",
+      "item": [
+        {
+          "name": "GET /employee/profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employee/profile",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — employee"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "candidate",
+      "item": [
+        {
+          "name": "GET /candidate/profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidate/profile",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — candidate"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /candidate/recruiter",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidate/recruiter",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — candidate"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /candidate/assignments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidate/assignments",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — candidate"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tests",
+      "item": [
+        {
+          "name": "GET /tests",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tests",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tests/drafts",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tests/drafts",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"num_questions\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tests/{test_id}",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tests/{{test_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /tests/{test_id}",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/tests/{{test_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"test_name\": \"Тест\",\n  \"test_description\": \"Пример\",\n  \"questions\": [\n    {\n      \"type\": \"single\",\n      \"text\": \"Дважды два\",\n      \"options\": [\n        \"3\",\n        \"4\"\n      ],\n      \"correct_answer\": [\n        \"4\"\n      ],\n      \"points\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /tests/{test_id}",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/tests/{{test_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "assignments",
+      "item": [
+        {
+          "name": "POST /assignments",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/assignments",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"test_id\": \"{{test_id}}\",\n  \"candidate_id\": \"{{candidate_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /assignments/{assignment_id}",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/assignments/{{assignment_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — candidate"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /assignments/{assignment_id}/answers",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/assignments/{{assignment_id}}/answers",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — candidate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"{{question_id}}\": \"4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "results",
+      "item": [
+        {
+          "name": "GET /results",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/results",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /results/{result_id}",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/results/{{result_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — candidate hr admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /results/{result_id}",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/results/{{result_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"{{question_id}}\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "maps",
+      "item": [
+        {
+          "name": "GET /maps",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/maps",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — user"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /maps",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/maps",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Офис\",\n  \"image_data\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /maps/uploads",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/maps/uploads",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "Demo"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /maps/{map_id}",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/maps/{{map_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — user"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /maps/{map_id}",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/maps/{{map_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Офис\",\n  \"image_data\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /maps/{map_id}",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/maps/{{map_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /maps/{map_id}/access",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/maps/{{map_id}}/access",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /maps/{map_id}/access",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/maps/{{map_id}}/access",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"users\": [\n    {{employee_id}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /maps/{map_id}/members",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/maps/{{map_id}}/members",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reports",
+      "item": [
+        {
+          "name": "GET /reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /reports",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/reports",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Обзор\",\n  \"content\": \"<p>Текст</p>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /reports/uploads",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/reports/uploads",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "report",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/{report_id}",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/{{report_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /reports/{report_id}",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/reports/{{report_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/{report_id}/file",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/{{report_id}}/file",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/{report_id}/export/{format}",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/{{report_id}}/export/{{format}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "notes",
+      "item": [
+        {
+          "name": "GET /notes/current",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notes/current",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /notes/current",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/notes/current",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Заметка\",\n  \"content\": \"Текст\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /notes/current",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/notes/current",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /notes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notes",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /notes",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/notes",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Заметка\",\n  \"content\": \"Текст\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /notes/{note_id}",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/notes/{{note_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Заметка\",\n  \"content\": \"Текст\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /notes/{note_id}",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/notes/{{note_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — hr"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "audit",
+      "item": [
+        {
+          "name": "GET /admin/audit/accounts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/audit/accounts",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/audit/events",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/audit/events",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/audit/sessions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/audit/sessions",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/audit/stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/audit/stats",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /admin/audit/sessions/{session_id}",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/audit/sessions/{{session_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /admin/audit/accounts/{user_id}",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/audit/accounts/{{user_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Роли — admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"blocked\": {{blocked}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing=[...new Set((JSON.stringify(pm.request.toJSON()).match(/{{[a-zA-Z_]\\w*}}/g)||[]).map(x=>x.slice(2,-2)).filter(k=>!String(pm.variables.get(k)??'').trim()))];",
+                  "if(missing.length)throw Error('Заполните переменные: '+missing.join(', '));",
+                  "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){throw Error('Для записи на проде задайте allowProdWrites=yes');}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();",
+                  "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

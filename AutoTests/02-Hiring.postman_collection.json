@@ -1,0 +1,866 @@
+{
+  "info": {
+    "name": "HR Helper • HR → тест → сотрудник",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5781/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Проверка API",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — public"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.variables.get('baseUrl').includes('pythonanywhere.com') && pm.variables.get('allowProdWrites')!=='yes'){pm.execution.setNextRequest(null);pm.execution.skipRequest();}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.variables.set('run',String(Date.now()).slice(-10));pm.variables.set('pwd',pm.variables.replaceIn('{{$guid}}')+'Aa1!');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Регистрация · hr",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/register",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — public",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "user_type",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "email",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "name",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "surname",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "password",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "phone",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "hr_phone",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "vacancy",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "photo",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.variables.set('hrUser',d.user_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Регистрация · candidate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/register",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — public",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "user_type",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "email",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "name",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "surname",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "password",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "phone",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "hr_phone",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "vacancy",
+              "type": "text",
+              "value": "Demo"
+            },
+            {
+              "key": "photo",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.variables.set('candidateUser',d.user_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Вход · hr",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — public",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"hr{{run}}@example.com\",\n  \"password\": \"{{pwd}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.test('Роль',()=>pm.expect(d.user.role).to.equal('hr'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Проверка привязки",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/candidates",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — hr admin"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "const c=d.candidates.find(c=>c.user.id==pm.variables.get('candidateUser'));pm.test('Кандидат в команде',()=>pm.expect(c).to.exist);if(c)pm.variables.set('candidate_id',c.id);else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Черновик",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tests/drafts",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — hr admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"num_questions\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.variables.set('test_id',d.test_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Сохранить тест",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/tests/{{test_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — hr admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"test_name\": \"QA {{run}}\",\n  \"test_description\": \"Пример\",\n  \"questions\": [\n    {\n      \"type\": \"single\",\n      \"text\": \"Дважды два\",\n      \"options\": [\n        \"3\",\n        \"4\"\n      ],\n      \"correct_answer\": [\n        \"4\"\n      ],\n      \"points\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Назначить",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/assignments",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — hr admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"test_id\": \"{{test_id}}\",\n  \"candidate_id\": \"{{candidate_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.variables.set('assignment_id',d.assignment_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Выход",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — user",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Вход · candidate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — public",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"candidate{{run}}@example.com\",\n  \"password\": \"{{pwd}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.test('Роль',()=>pm.expect(d.user.role).to.equal('candidate'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Получить вопрос",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/assignments/{{assignment_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — candidate"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "const q=d.test.questions[0];pm.variables.set('qid',q.id);pm.test('Без ключа ответа',()=>pm.expect(q).not.to.have.property('correct_answer'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Ответить",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/assignments/{{assignment_id}}/answers",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — candidate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"{{qid}}\": \"4\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.variables.set('result_id',d.result_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Выход",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — user",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Вход · hr",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — public",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"hr{{run}}@example.com\",\n  \"password\": \"{{pwd}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.test('Роль',()=>pm.expect(d.user.role).to.equal('hr'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Проверить балл",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/results/{{result_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — candidate hr admin"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.test('Один балл',()=>pm.expect(d.result.score).to.equal(1));if(d.result.score!==1)pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Нанять сотрудника",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/candidates/{{candidate_id}}/hire",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — hr",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": \"QA\",\n  \"creativity\": 8,\n  \"tech_skills\": 8,\n  \"communication\": 7,\n  \"time_management\": 8,\n  \"teamwork\": 7\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Выход",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — user",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Вход · employee",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — public",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"candidate{{run}}@example.com\",\n  \"password\": \"{{pwd}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.test('Роль',()=>pm.expect(d.user.role).to.equal('employee'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Карточка сотрудника",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/employee/profile",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — employee"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);",
+              "pm.test('Сотрудник QA',()=>{pm.expect(d.position).to.equal('QA');pm.expect(String(d.user.id)).to.equal(String(pm.variables.get('candidateUser')));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Выход",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Роли — user",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('JSON',()=>{pm.response.to.be.json;pm.expect(d.success).to.equal(true);pm.expect(d.request_id).to.equal(pm.response.headers.get('X-Request-ID'));pm.expect(d).not.to.have.property('html');});",
+              "if(!d.success)pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

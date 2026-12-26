@@ -12,7 +12,7 @@ from models import (
     OfficeMap,
     MapAccess,
 )
-from . import assessments, maps, people, admin, auth, reports, notes, sections
+from . import audit, assessments, maps, people, admin, auth, reports, notes, sections
 from uuid import uuid4
 
 api = Blueprint("api", __name__, url_prefix="/api/v1")
@@ -101,6 +101,7 @@ def failure(status, message=None):
 @api.before_app_request
 def identify():
     g.request_id = uuid4().hex
+    audit.init()
     if request.blueprint != "api" or request.method == "OPTIONS":
         return
     if request.headers.get("Sec-Fetch-Site") == "cross-site" and request.method not in (
@@ -111,7 +112,7 @@ def identify():
     g.user = (
         db.session.get(User, session["user_id"]) if session.get("user_id") else None
     )
-    if not g.user or g.user.role != session.get("user_role"):
+    if not g.user or g.user.role != session.get("user_role") or not audit.valid(g.user):
         session.clear()
         g.user = None
         if request.path not in (
@@ -171,6 +172,7 @@ def normalize(r):
         r = failure(500)
     r.headers["X-Request-ID"] = g.request_id
     r.headers["Cache-Control"] = "no-store"
+    audit.record(r)
     return r
 
 
@@ -182,10 +184,15 @@ def login():
             for k in ("email", "password")
         )
     ):
-        return failure(400, "Введите почту и пароль")
+        return failure(400, "Введите логин или почту и пароль")
     from werkzeug.security import check_password_hash
 
-    user = User.query.filter_by(mail=data["email"].strip()).first()
+    identifier = data["email"].strip()
+    if identifier == "admin":
+        user = User.query.filter_by(role="admin", mail=current_app.config["ADMIN_EMAIL"]).first()
+    else:
+        user = User.query.filter_by(mail=identifier).first()
+    g.actor = user.mail if user else None
     if (
         not user
         or not user.password
@@ -197,6 +204,8 @@ def login():
 
 
 def logout():
+    audit.end_current()
+    db.session.commit()
     session.clear()
     return jsonify()
 
@@ -473,3 +482,15 @@ route(
     people.compare_candidates,
     "GET /hr/compare_candidates",
 )
+
+route("GET", "/admin/audit/accounts", audit.accounts, "—", "admin")
+
+route("GET", "/admin/audit/sessions", audit.sessions, "—", "admin")
+
+route("GET", "/admin/audit/events", audit.events, "—", "admin")
+
+route("GET", "/admin/audit/stats", audit.stats, "—", "admin")
+
+route("DELETE", "/admin/audit/sessions/<int:session_id>", audit.terminate, "—", "admin")
+
+route("PATCH", "/admin/audit/accounts/<int:user_id>", audit.block, "—", "admin")

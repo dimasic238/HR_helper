@@ -63,7 +63,7 @@ def map_access(map_id):
                     {
                         "id": user.id,
                         "name": f"{user.surname} {user.name}",
-                        "position": employee.position,
+                        "position": employee.position, "phone": user.phone,
                         "has_access": user.id in current_user_ids,
                     }
                     for employee, user in employees

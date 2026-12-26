@@ -11,8 +11,12 @@ def create_tables():
         if not User.query.filter_by(mail=email).first():
             password = secrets.token_urlsafe(12)
             Path(app.instance_path, 'admin.txt').write_text(email+'\n'+password+'\n')
-            db.session.add(User(role='admin', surname='Администратор', name='Системы',
-                mail=email, phone='+10000000000', password=generate_password_hash(password)))
+            admin_user = User(role='admin', surname='Администратор', name='Системы',
+                mail=email, phone='+10000000000', password=generate_password_hash(password))
+            db.session.add(admin_user)
+            db.session.flush()
+            from backend import audit
+            audit.account(admin_user.id).registered = audit.now()
             db.session.commit()
 
         admin = User.query.filter_by(mail=email).one()

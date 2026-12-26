@@ -8,6 +8,7 @@ function el(tag,text,cls){
 function link(label,url){const a=el('a',label,'button secondary');a.href=url;return a;}
 function btn(label,fn,kind=''){const b=el('button',label,'button '+kind);b.type='button';b.onclick=fn;return b;}
 function nameOf(u){return u?[u.surname,u.name].filter(Boolean).join(' '):'—';}
+function contact(u){return [nameOf(u),u?.phone].filter(Boolean).join(' · ');}
 function dateOf(value){return value?new Date(value).toLocaleString('ru-RU'):'—';}
 function group(...nodes){const n=el('div');n.append(...nodes);return n;}
 function table(labels,rows){
@@ -32,10 +33,10 @@ function sectionView(key,d){
  case 'people':return table(['ID','Имя','Роль','Почта','Телефон','Действия'],d.users.map(u=>[
     u.id,nameOf(u),({candidate:'Кандидат',hr:'HR',employee:'Сотрудник'})[u.role],u.email,u.phone,
     group(btn('Сменить пароль',()=>showChangePasswordModal(u.id,nameOf(u))),btn('Удалить',()=>deleteUser(u.id),'danger'))]));
- case 'teams':return table(['HR','Телефон HR','Кандидат','Вакансия','Действия'],d.teams.flatMap(h=>h.candidates.map(c=>[
-    nameOf(h.hr_info),h.hr_info.phone,nameOf(c),c.status,btn('Переназначить',()=>showReassignModal(c.id,nameOf(c),h.hr_info.phone))])));
+ case 'teams':return table(['HR','Телефон HR','Кандидат','Телефон','Вакансия','Действия'],d.teams.flatMap(h=>h.candidates.map(c=>[
+    nameOf(h.hr_info),h.hr_info.phone,nameOf(c),c.phone,c.status,btn('Переназначить',()=>showReassignModal(c.id,nameOf(c),h.hr_info.phone))])));
  case 'history':return table(['Кандидат','Тест','Статус','Баллы','Резюме','Дата'],d.items.map(r=>[
-    nameOf(r),r.test_name,r.completed?'Пройден':'Ожидает',r.score==null?'—':r.score+' / '+r.max_score,
+    contact(r),r.test_name,r.completed?'Пройден':'Ожидает',r.score==null?'—':r.score+' / '+r.max_score,
     r.resume_filename?(r.owner===d.current_hr_id?downloadButton('Скачать','candidates/'+r.candidate_id+'/resume'):'Есть у HR'):'—',dateOf(r.application_date)]));
  case 'candidates':return table(['Имя','Вакансия','Почта','Телефон','Резюме','Действия'],d.candidates.map(c=>[
     nameOf(c.user),c.vacancy,c.user.email,c.phone,c.resume?downloadButton(c.resume,'candidates/'+c.id+'/resume'):'—',
@@ -43,7 +44,7 @@ function sectionView(key,d){
  case 'resumes':{
     const box=table(['Кандидат','Вакансия','Анкета','Действие'],d.candidates.map(c=>{
       const a=d.assignments.find(x=>x.candidate_id===c.id);
-      return [nameOf(c),c.vacancy,a?.completed?'Заполнена':a?'Назначена':'Не назначена',
+      return [contact(c),c.vacancy,a?.completed?'Заполнена':a?'Назначена':'Не назначена',
        a?.result_id?link('Результат','/hr/test_results/'+a.result_id):d.test_id&&!a?btn('Назначить',()=>assignResumeTest(d.test_id,c.id)):'—'];
     }));
     if(!d.test_id)box.prepend(el('p','Создайте тест «Резюме», чтобы назначать анкеты.'));
@@ -57,7 +58,7 @@ function sectionView(key,d){
         card.append(el('h3',t.name),el('p',t.description),el('small','Вопросов — '+t.questions),
         group(link('Редактировать','/edit_test?test_id='+t.id),btn('Удалить',()=>deleteTest(t.id),'danger')));
         const select=el('select');select.id='candidate_'+t.id;select.setAttribute('aria-label','Выбор кандидата');
-        for(const c of d.candidates)select.add(new Option(nameOf(c),c.id));
+        for(const c of d.candidates)select.add(new Option(contact(c),c.id));
         const assign=btn('Назначить',()=>assignTest(t.id));assign.dataset.testid='assign-'+t.id;
         assign.disabled=!d.candidates.length;
         if(!d.candidates.length)select.add(new Option('Нет кандидатов',''));
@@ -66,7 +67,7 @@ function sectionView(key,d){
     if(!d.tests.length)box.append(el('p','Тестов пока нет'));
     return box;
  }
- case 'results':return table(['Кандидат','Тест','Статус','Баллы','Завершён','Ответы'],d.assignments.map(a=>[a.candidate,a.name,a.completed?'Пройден':'Ожидает',a.completed?a.score+' / '+a.max_score:'—',dateOf(a.completed_at),a.result_id?link('Просмотр','/hr/test_results/'+a.result_id):'—']));
+ case 'results':return table(['Кандидат','Тест','Статус','Баллы','Завершён','Ответы'],d.assignments.map(a=>[[a.candidate,a.phone].filter(Boolean).join(' · '),a.name,a.completed?'Пройден':'Ожидает',a.completed?a.score+' / '+a.max_score:'—',dateOf(a.completed_at),a.result_id?link('Просмотр','/hr/test_results/'+a.result_id):'—']));
  case 'reports':{
     const box=table(['Название','Создан','Действия'],d.reports.map(r=>[
         r.name,dateOf(r.created_at),group(link('Просмотр','/reports/'+r.id),...reportControls(r),btn('Удалить',()=>deleteReport(r.id),'danger'))]));
@@ -134,7 +135,7 @@ function resultView(root,{result:r}){
  document.querySelector('h1').textContent=r.test.name;
  const total=el('span',r.score);total.id='total-score';
  const form=el('form');form.id='resultsForm';
- box.append(el('h2',nameOf(r.candidate)),group('Общий балл: ',total,' / '+r.max_score),el('p',dateOf(r.completed_at)),form);
+ box.append(el('h2',contact(r.candidate)),group('Общий балл: ',total,' / '+r.max_score),el('p',dateOf(r.completed_at)),form);
  for(const q of r.test.questions){
     const card=el('div',null,'question-card');
     const score=el('input',null,'score-input');score.type='number';score.min=0;score.max=q.points;score.name=q.id;score.required=true;

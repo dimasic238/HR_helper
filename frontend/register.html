@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Регистрация</title>
-    <link rel="stylesheet" href="/static/css/register.css">
+    <link rel="stylesheet" href="/static/css/register.css?v=5">
     <script>
         function toggleFields() {
             const userType = document.querySelector('input[name="user_type"]:checked').value;
@@ -31,32 +31,32 @@
             const vacancy = document.getElementById('vacancy')?.value;
             
             if (!surname || !name) {
-                alert('Фамилия и имя обязательны для заполнения');
+                showFailureMessage('Фамилия и имя обязательны для заполнения');
                 return false;
             }
             
             if (!email.includes('@')) {
-                alert('Введите корректный email');
+                showFailureMessage('Введите корректный email');
                 return false;
             }
             
             if (phone.length < 10) {
-                alert('Номер телефона слишком короткий');
+                showFailureMessage('Номер телефона слишком короткий');
                 return false;
             }
             
             if (password.length < 6) {
-                alert('Пароль должен содержать минимум 6 символов');
+                showFailureMessage('Пароль должен содержать минимум 6 символов');
                 return false;
             }
             
             if (userType === 'candidate') {
                 if (!hrPhone || hrPhone.length < 10) {
-                    alert('Введите корректный номер телефона HR');
+                    showFailureMessage('Введите корректный номер телефона HR');
                     return false;
                 }
                 if (!vacancy) {
-                    alert('Введите название вакансии');
+                    showFailureMessage('Введите название вакансии');
                     return false;
                 }
             }
@@ -64,12 +64,12 @@
             return true;
         }
     </script>
-<link rel="stylesheet" href="/static/css/workspace.css?v=4">
-<script src="/static/script/api.js?v=4"></script>
-<script src="/static/script/render.js"></script></head>
+<link rel="stylesheet" href="/static/css/workspace.css?v=5">
+<script src="/static/script/api.js?v=5"></script>
+<script src="/static/script/render.js?v=5"></script></head>
 <body data-page="register" data-role="">
     <div class="registration-container">
-        <h1>Регистрация</h1>
+        <a class="registration-back" href="/login">← Назад ко входу</a><h1>Регистрация</h1>
         
         
             

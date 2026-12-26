@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Создание теста</title>
     <link rel="stylesheet" href="/static/css/hr.css">
-<link rel="stylesheet" href="/static/css/workspace.css?v=4">
-<script src="/static/script/api.js?v=4"></script>
-<script src="/static/script/render.js"></script></head>
+<link rel="stylesheet" href="/static/css/workspace.css?v=5">
+<script src="/static/script/api.js?v=5"></script>
+<script src="/static/script/render.js?v=5"></script></head>
 <body data-page="create_test" data-role="">
 <div id="navigation"></div>
     <header>
@@ -15,7 +15,7 @@
     </header>
 
     <div class="container">
-        <form method="POST" action="/api/v1/tests/drafts" data-api="tests/drafts" data-testid="create_test-form">
+        <h2>Параметры теста</h2><p>Выберите от 1 до 50 вопросов. На следующем шаге можно добавить варианты ответов и назначить баллы.</p><form method="POST" action="/api/v1/tests/drafts" data-api="tests/drafts" data-testid="create_test-form">
             <div class="form-group">
                 <label for="num_questions">Количество вопросов:</label>
                 <input type="number" id="num_questions" name="num_questions" min="1" max="50" value="5" required>

@@ -117,7 +117,9 @@ for path in [
     "admin/users/7/password",
 ]:
     call(a, "GET", path)
+old_session=auth("u6@example.com")
 call(a, "PUT", "admin/users/7/password", dict(new_password="Changed1"))
+call(old_session,"GET","auth/me",expected=401)
 call(a, "DELETE", "admin/users/7")
 call(a, "PATCH", "admin/candidates/1/recruiter", dict(new_hr_id=2))
 call(
@@ -231,6 +233,33 @@ call(h, "GET", f"maps/{mid}/members")
 call(e, "GET", f"maps/{mid}")
 call(b, "GET", f"maps/{mid}", expected=403)
 call(h, "DELETE", f"maps/{mid}")
+audit = "admin/audit/"
+call(h,"GET",audit+"sessions",expected=403)
+call(guest,"GET",audit+"accounts",expected=401)
+rows=call(a,"GET",audit+"accounts")["users"]
+assert any(u["last_login"] and u["registered"] for u in rows)
+assert all("password" not in u for u in rows)
+assert all("results" not in u for u in call(a,"GET","admin/users?role=employee")["users"])
+assert any(u["results"] for u in call(a,"GET","admin/users?role=candidate")["users"])
+sessions=call(a,"GET",audit+"sessions")["sessions"]
+assert all("token" not in s for s in sessions)
+sid=next(s["id"] for s in sessions if s["email"]=="u1@example.com")
+call(a,"DELETE",audit+"sessions/"+str(sid))
+call(h,"GET","auth/me",expected=401)
+h=auth("u1@example.com")
+call(a,"PATCH",audit+"accounts/1",dict(blocked=True),403)
+call(a,"PATCH",audit+"accounts/2",dict(blocked=True))
+call(h,"GET","auth/me",expected=401)
+call(h,"POST","auth/login",dict(email="u1@example.com",password="Testing1"),403)
+call(a,"PATCH",audit+"accounts/2",dict(blocked=False))
+call(h,"GET","auth/me",expected=401)
+h=auth("u1@example.com")
+events=call(a,"GET",audit+"events?kind=login")["events"]
+assert {200,401,403} <= {e["status"] for e in events}
+assert "Testing1" not in str(events)
+personal=call(a,"GET",audit+"events?kind=login&user_id=2")["events"]
+assert personal and all(e["actor"]=="u1@example.com" for e in personal)
+assert any(r["errors"] for r in call(a,"GET",audit+"stats")["routes"])
 call(a, "POST", "auth/logout", {})
 call(a, "GET", "auth/me", expected=401)
 missing = [

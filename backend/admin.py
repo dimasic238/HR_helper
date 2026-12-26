@@ -1,3 +1,4 @@
+from . import audit
 from flask import request, session, jsonify
 from config import db
 from models import (
@@ -28,6 +29,7 @@ def admin_change_password(user_id=None):
         user = User.query.get(user_id)
         if not user:
             return (jsonify({"error": "User not found"}), 404)
+        audit.invalidate(user.id)
         user.password = generate_password_hash(new_password)
         db.session.commit()
         return jsonify({"success": True})
@@ -66,6 +68,7 @@ def admin_delete_user(user_id):
             employee = Employee.query.filter_by(user_id=user.id).first()
             if employee:
                 db.session.delete(employee)
+        audit.forget(user.id)
         db.session.delete(user)
         db.session.commit()
         return jsonify({"success": True})

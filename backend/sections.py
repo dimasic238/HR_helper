@@ -19,7 +19,7 @@ from sqlalchemy.orm import joinedload, selectinload, defer
 
 
 def identity(u):
-    return dict(id=u.id, role=u.role, email=u.mail, name=u.name, surname=u.surname)
+    return dict(id=u.id, role=u.role, email=u.mail, name=u.name, surname=u.surname, phone=u.phone)
 
 
 def recruiter():
@@ -39,6 +39,9 @@ def overview():
         employees=counts.get("employee", 0),
         hr_managers=counts.get("hr", 0),
     )
+    from flask import request
+    if request.args.get("counts")=="1":
+        return jsonify(stats=stats)
     recent = (
         TestResult.query.options(
             joinedload(TestResult.user),
@@ -46,6 +49,7 @@ def overview():
             defer(TestResult.answers),
             defer(TestResult.detailed_results),
         )
+        .join(User, User.id==TestResult.user_id).filter(User.role=="candidate")
         .order_by(TestResult.id.desc())
         .limit(5)
         .all()
@@ -55,7 +59,7 @@ def overview():
         results=[
             dict(
                 id=r.id,
-                name=r.user.name,
+                name=r.user.name, phone=r.user.phone,
                 surname=r.user.surname,
                 test=r.test.name,
                 score=r.score,
@@ -68,10 +72,20 @@ def overview():
 
 
 def users():
-    rows = User.query.filter(User.role != "admin").order_by(User.id).all()
+    from flask import request,abort
+    role=request.args.get("role")
+    q=User.query.filter(User.role != "admin")
+    if role:
+        if role not in ("candidate","employee","hr"):abort(400)
+        q=q.filter_by(role=role)
+    rows=q.order_by(User.id).all()
+    results={}
+    if role=="candidate":
+        for r in TestResult.query.join(User, User.id==TestResult.user_id).filter(User.role=="candidate").options(joinedload(TestResult.test),defer(TestResult.answers),defer(TestResult.detailed_results)).order_by(TestResult.id.desc()):
+            if r.test:results.setdefault(r.user_id,[]).append(dict(id=r.id,title=r.test.name,score=r.score,total=r.max_score))
     return jsonify(
         users=[
-            dict(**identity(u), phone=u.phone, has_password=bool(u.password))
+            dict(**identity(u), has_password=bool(u.password), **({"results":results.get(u.id,[])} if role=="candidate" else {}))
             for u in rows
         ]
     )
@@ -111,6 +125,7 @@ def history():
         db.session.query(
             User.id.label("user_id"),
             User.name,
+            User.phone,
             User.surname,
             Candidate.id.label("candidate_id"),
             Candidate.resume_filename,
@@ -165,7 +180,7 @@ def tests():
         .all()
     )
     choices = (
-        db.session.query(Candidate.id, User.surname, User.name)
+        db.session.query(Candidate.id, User.surname, User.name, User.phone)
         .join(User, User.id == Candidate.user_id)
         .filter(Candidate.hr_id == h.id)
         .order_by(Candidate.id)
@@ -241,7 +256,7 @@ def results():
         assignments=[
             dict(
                 **summary(a),
-                candidate=a.candidate.user.surname + " " + a.candidate.user.name,
+                phone=a.candidate.user.phone, candidate=a.candidate.user.surname + " " + a.candidate.user.name,
             )
             for a in rows
         ]
@@ -260,7 +275,7 @@ def resumes():
         test_id=t.id if t else None,
         assignments=[summary(a) for a in items],
         candidates=[
-            dict(id=c.id, name=c.user.name, surname=c.user.surname, vacancy=c.status)
+            dict(id=c.id, name=c.user.name, surname=c.user.surname, phone=c.user.phone, vacancy=c.status)
             for c in rows
         ],
     )

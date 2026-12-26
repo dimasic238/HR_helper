@@ -1,3 +1,4 @@
+from . import audit
 from .files import attachment
 from flask import request, session, abort, jsonify
 from config import db
@@ -32,6 +33,7 @@ def hire_candidate(candidate_id):
         if not user or user.role != "candidate":
             return (jsonify({"error": "User not found or not a candidate"}), 404)
         evaluation_text = f"Должность: {evaluation_data['position']}\nКреативность: {evaluation_data['creativity']}/10\nТехнические навыки: {evaluation_data['tech_skills']}/10\nКоммуникация: {evaluation_data['communication']}/10\nТайм-менеджмент: {evaluation_data['time_management']}/10\nРабота в команде: {evaluation_data['teamwork']}/10"
+        audit.invalidate(user.id)
         user.role = "employee"
         new_employee = Employee(
             user_id=user.id,
@@ -63,6 +65,7 @@ def reject_candidate(candidate_id):
             return (jsonify({"error": "Candidate not found"}), 404)
         user = User.query.get(candidate_id)
         if user and user.role == "candidate":
+            audit.forget(user.id)
             db.session.delete(user)
         db.session.delete(candidate)
         db.session.commit()
@@ -98,7 +101,7 @@ def get_employees():
                 {
                     "id": user.id,
                     "name": f"{user.surname} {user.name}",
-                    "position": employee.position,
+                    "position": employee.position, "phone": user.phone,
                 }
                 for employee, user in employees
             ]

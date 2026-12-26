@@ -67,9 +67,9 @@
             margin: 10px auto;
         }
     </style>
-<link rel="stylesheet" href="/static/css/workspace.css?v=4">
-<script src="/static/script/api.js?v=4"></script>
-<script src="/static/script/render.js"></script></head>
+<link rel="stylesheet" href="/static/css/workspace.css?v=5">
+<script src="/static/script/api.js?v=5"></script>
+<script src="/static/script/render.js?v=5"></script></head>
 <body data-page="maps" data-role="">
 <div id="navigation"></div>
     <div class="container">
@@ -156,7 +156,7 @@
                                    value="${employee.id}"
                                    ${hasAccess ? 'checked' : ''}>
                             <label for="emp-${employee.id}">
-                                <span class="emp-name">${$('<span>').text(employee.name).html()}</span>
+                                <span class="emp-name">${$('<span>').text([employee.name,employee.phone].filter(Boolean).join(' · ')).html()}</span>
                                 <span class="emp-position">${$('<span>').text(employee.position).html()}</span>
                             </label>
                         </div>

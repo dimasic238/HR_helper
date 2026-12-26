@@ -1,6 +1,6 @@
 const byId=id=>document.getElementById(id);
 const role=document.body.dataset.role;
-const routes={overview:'dashboard',people:'admin/users',teams:'admin/teams',history:'admin/assessments',candidates:'candidates',resumes:'candidates/resumes',tests:'tests',results:'results',notes:'notes',reports:'reports',maps:'maps'};
+const routes={audit:'admin/audit/accounts',overview:'dashboard?counts=1',people:'admin/users',teams:'admin/teams',history:'admin/assessments',candidates:'candidates',resumes:'candidates/resumes',tests:'tests',results:'results',notes:'notes',reports:'reports',maps:'maps'};
 let generation=0;
 function element(tag,text,cls){
     const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;
@@ -12,15 +12,7 @@ function renderOverview(data){
     const body=byId('content');
     body.append(byId('overview-layout').content.cloneNode(true));
     for(const node of body.querySelectorAll('[data-stat]')) node.textContent=data.stats[node.dataset.stat];
-    const target=byId('recent');
-    if(!data.results.length)target.textContent='Пока нет завершённых тестов';
-    for (const r of data.results){
-        const row=element('a','','score');
-        row.href='/hr/test_results/'+r.id;
-        const meter=document.createElement('progress');meter.max=r.max_score||1;meter.value=r.score;
-        row.append(element('b',r.name[0]+r.surname[0],'avatar'),element('strong',r.surname+' '+r.name),element('span',r.test),meter,element('b',r.score+' / '+r.max_score),element('em','Ответы →'));
-        target.append(row);
-    }
+    return directory(body);
 }
 async function loadSection(){
     const token=++generation;
@@ -43,14 +35,15 @@ async function loadSection(){
         const data=await hrApi(routes[key]);
         if(token!==generation)return;
         body.replaceChildren();
-        if(key==='overview')renderOverview(data);
+        if(key==='overview')await renderOverview(data);
+        else if(key==='audit')await auditView(body,data);
         else if(key==='notes')renderNotes(data.notes);
         else if(key==='maps')renderMaps(data.maps);
         else {
             body.append(sectionView(key,data));
             if(key==='reports')bindReports();
         }
-        body.dataset.ready=key;
+        if(token===generation)body.dataset.ready=key;
     }catch(error){
         if(token!==generation)return;
         body.replaceChildren(element('p',error.message),action('Повторить',loadSection));showFailure(error);
@@ -65,15 +58,16 @@ function searchTable(input,id){
     for(const row of byId(id).tBodies[0].rows)row.hidden=!row.textContent.toLowerCase().includes(needle);
 }
 function showChangePasswordModal(id,name){
+    resetPasswords();
     byId('password-modal-username').textContent=name;byId('password-modal-user-id').value=id;
     byId('new-password').value=byId('confirm-password').value='';
     byId('change-password-modal').style.display='block';
 }
-function closePasswordModal(){byId('change-password-modal').style.display='none';}
+function closePasswordModal(){resetPasswords();byId('new-password').value=byId('confirm-password').value='';byId('change-password-modal').style.display='none';}
 function changePassword(){
     const value=byId('new-password').value;
     if(value.length<6 || value!==byId('confirm-password').value)return showFailure(new Error('Пароли должны совпадать и содержать не менее 6 символов'));
-    mutate('admin/users/'+byId('password-modal-user-id').value+'/password',{new_password:value},'PUT',()=>{closePasswordModal();loadSection();});
+    mutate('admin/users/'+byId('password-modal-user-id').value+'/password',{new_password:value},'PUT',()=>{closePasswordModal();loadSection();toast('Пароль изменён');});
 }
 function deleteUser(id){if(confirm('Удалить пользователя и его данные?'))mutate('admin/users/'+id,undefined,'DELETE');}
 function showReassignModal(id,name,phone){

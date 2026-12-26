@@ -1,6 +1,8 @@
 from flask import jsonify
 from flask import request, session, abort
 from config import db
+from . import audit
+from flask import g
 from models import User, HR, Candidate
 from werkzeug.security import generate_password_hash
 from utils import is_valid_email, is_valid_phone, save_uploaded_file
@@ -69,6 +71,8 @@ def register():
                 user_id=new_user.id, hr_id=hr_record.id, status=vacancy
             )
             db.session.add(candidate)
+        audit.account(new_user.id).registered=audit.now()
+        g.actor=new_user.mail
         db.session.commit()
         return jsonify(user_id=new_user.id)
     except Exception:
@@ -77,7 +81,7 @@ def register():
 
 
 def start_session(user):
-    session.clear()
+    audit.begin(user)
     session.update(
         user_id=user.id,
         user_role=user.role,

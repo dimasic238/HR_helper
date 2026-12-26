@@ -8,9 +8,9 @@
     <style>
       
     </style>
-<link rel="stylesheet" href="/static/css/workspace.css?v=4">
-<script src="/static/script/api.js?v=4"></script>
-<script src="/static/script/render.js"></script></head>
+<link rel="stylesheet" href="/static/css/workspace.css?v=5">
+<script src="/static/script/api.js?v=5"></script>
+<script src="/static/script/render.js?v=5"></script></head>
 <body data-page="entry" data-role="">
     <div class="login-container">
         <div class="brand"><i>H</i>HR Helper</div><h1>Вход в кабинет</h1>
@@ -21,8 +21,8 @@
 
         <form class="login-form" method="POST" action="/api/v1/auth/login" data-api="auth/login" data-testid="entry-form">
             <div class="input-group">
-                <label for="email">Электронная почта</label>
-                <input autocomplete="username" type="email" data-testid="login-email" id="email" name="email" required>
+                <label for="email">Логин или электронная почта</label>
+                <input autocomplete="username" type="text" autocapitalize="none" spellcheck="false" pattern="admin|[^@\s]+@[^@\s]+\.[^@\s]+" title="Введите admin или электронную почту" data-testid="login-email" id="email" name="email" required>
             </div>
             <div class="input-group">
                 <label for="password">Пароль</label>
