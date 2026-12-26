@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результат теста</title>
+    <link rel="stylesheet" href="/static/css/candidate.css">
+<link rel="stylesheet" href="/static/css/workspace.css?v=4">
+<script src="/static/script/api.js?v=4"></script>
+<script src="/static/script/render.js"></script></head>
+<body data-page="test_result" data-role="candidate">
+    <header>
+        <h1>Результат теста</h1>
+        <div class="user-info">
+            <span class="user-name"></span>
+        </div>
+    </header>
+
+    <main data-testid="detail" aria-busy="true" id="detail">Загрузка…</main>
+<script>const detailReady=loadDetail('results/'+resourceId+'');</script>
+</body>
+</html>

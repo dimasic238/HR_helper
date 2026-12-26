@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Просмотр карты: </title>
+    <link rel="stylesheet" href="/static/css/maps.css">
+<link rel="stylesheet" href="/static/css/workspace.css?v=4">
+<script src="/static/script/api.js?v=4"></script>
+<script src="/static/script/render.js"></script></head>
+<body data-page="view-map" data-role="">
+<div id="navigation"></div>
+    <div class="container">
+        <h1></h1>
+        <div class="map-view">
+            <img id="office-image" alt=""><script>hrApi('maps/'+resourceId+'').then(d=>document.getElementById('office-image').src=d.map.image_data).catch(showFailure)</script>
+        </div>
+        <div class="actions">
+            <a href="/maps" class="button">Назад к списку карт</a>
+        </div>
+    </div>
+<a class="back-home" data-home href="/">← В кабинет</a></body>
+</html>

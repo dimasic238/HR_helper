@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результаты теста</title>
+    <link rel="stylesheet" href="/static/css/hr.css">
+    <style>
+        .question-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .correct-answer {
+            color: green;
+            font-weight: bold;
+        }
+        .user-answer {
+            margin-top: 5px;
+            padding: 5px;
+            background-color: #f5f5f5;
+        }
+        .score-input {
+            width: 50px;
+        }
+        .button {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+    </style>
+<link rel="stylesheet" href="/static/css/workspace.css?v=4">
+<script src="/static/script/api.js?v=4"></script>
+<script src="/static/script/render.js"></script></head>
+<body data-page="hr_test_result" data-role="">
+<div id="navigation"></div>
+    <header>
+        <h1>Результаты теста: </h1>
+        <div class="user-info">
+            <span class="user-name"></span>
+            <a href="/logout" class="button">Выйти</a>
+        </div>
+    </header>
+
+    <main data-testid="detail" aria-busy="true" id="detail">Загрузка…</main>
+<script>const detailReady=loadDetail('results/'+resourceId+'');</script>
+<script>
+    detailReady.then(function() {
+        const form = document.getElementById('resultsForm');
+        
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const scores = {};
+            document.querySelectorAll('.score-input').forEach(input => {
+                scores[input.name] = parseInt(input.value) || 0;
+            });
+            
+            hrApi('results/'+resourceId+'', scores, "PATCH")
+            .then(data => {
+                if (data.success) {
+                    alert('Изменения сохранены успешно!');
+                    // Обновляем общий балл
+                    const totalScore = Object.values(scores).reduce((a, b) => a + b, 0);
+                    document.getElementById('total-score').textContent = totalScore;
+                } else {
+                    alert('Ошибка при сохранении: ' + (data.error || 'Неизвестная ошибка'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showFailure(error);
+            });
+        });
+    });
+    </script>
+<a class="back-home" data-home href="/">← В кабинет</a></body>
+</html>

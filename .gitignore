@@ -1,0 +1,13 @@
+.env
+.env.*
+.venv/
+instance/
+__pycache__/
+*.py[cod]
+*.db*
+*.sqlite*
+*.log
+static/uploads/
+.ruff_cache/
+.pytest_cache/
+admin.txt

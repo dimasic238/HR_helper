@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои карты</title>
+    <link rel="stylesheet" href="/static/css/maps.css">
+    <style>
+        /* Стили для модальных окон */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 50%;
+            max-width: 600px;
+            border-radius: 5px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        .user-list {
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .user-list label {
+            display: block;
+            margin: 10px 0;
+            padding: 8px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        
+        /* Стили для формы загрузки карты */
+        .upload-map-form {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        .upload-map-form.active {
+            display: block;
+        }
+        .map-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            display: block;
+            margin: 10px auto;
+        }
+    </style>
+<link rel="stylesheet" href="/static/css/workspace.css?v=4">
+<script src="/static/script/api.js?v=4"></script>
+<script src="/static/script/render.js"></script></head>
+<body data-page="maps" data-role="">
+<div id="navigation"></div>
+    <div class="container">
+        <h1>Путеводитель по офису</h1>
+        
+        <div class="actions">
+            <a href="/create_map" class="button primary">Создать новую карту</a>
+            <button id="uploadMapBtn" class="button primary">Загрузить карту</button>
+            <a href="/hr" class="button">Кабинет HR</a> <a class="button" data-home href="/">Панель администратора</a>
+        </div>
+        
+        <!-- Форма для загрузки карты -->
+        <div id="uploadMapForm" class="upload-map-form">
+            <h3>Загрузка карты офиса</h3>
+            <form id="mapUploadForm" enctype="multipart/form-data">
+                <div>
+                    <label for="mapName">Название карты:</label>
+                    <input type="text" id="mapName" name="mapName" required>
+                </div>
+                <div>
+                    <label for="mapImage">Файл карты (изображение):</label>
+                    <input type="file" id="mapImage" name="mapImage" accept="image/*" required>
+                </div>
+                <div class="map-preview">
+                    <img id="mapPreview" src="#" alt="Предпросмотр карты" style="display: none;">
+                </div>
+                <button type="submit" class="button primary">Сохранить карту</button>
+                <button type="button" id="cancelUpload" class="button">Отмена</button>
+            </form>
+        </div>
+        
+        <div class="maps-grid">
+
+        </div>
+    </div>
+
+    <!-- Модальное окно для управления доступом -->
+    <div id="access-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Управление доступом</h2>
+            <div id="employees-list">
+                <!-- Список сотрудников будет отображен здесь -->
+            </div>
+            <button id="save-access" class="button primary">Сохранить</button>
+        </div>
+    </div>
+
+    <!-- Подключаем jQuery -->
+    <script src="/static/script/jquery.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            let allEmployees = [];
+            let currentMapId = 0;
+            const modal = $('#access-modal');
+            
+            showMaps(document.querySelector('.maps-grid'),true);
+            // Открытие модального окна
+            $(document).on('click', '.manage-access', function(e) {
+                e.preventDefault();
+                currentMapId = $(this).data('map-id');
+                
+                // Загружаем текущие доступы для этой карты
+                hrApi('maps/'+currentMapId+'/access').then(data=>{
+                    allEmployees=data.employees;
+                    renderEmployeesList(data.employees.filter(e=>e.has_access).map(e=>e.id));
+                    modal.show();
+                }).catch(showFailure);
+
+            });
+        
+            // Функция отрисовки списка сотрудников
+            function renderEmployeesList(accessUserIds) {
+                let html = '';
+                
+                if (allEmployees.length > 0) {
+                    allEmployees.forEach(employee => {
+                        const hasAccess = accessUserIds.includes(employee.id);
+                        html += `
+                        <div class="employee-item">
+                            <input type="checkbox" 
+                                   id="emp-${employee.id}" 
+                                   value="${employee.id}"
+                                   ${hasAccess ? 'checked' : ''}>
+                            <label for="emp-${employee.id}">
+                                <span class="emp-name">${$('<span>').text(employee.name).html()}</span>
+                                <span class="emp-position">${$('<span>').text(employee.position).html()}</span>
+                            </label>
+                        </div>
+                        `;
+                    });
+                } else {
+                    html = '<p>Нет сотрудников в базе данных</p>';
+                }
+                
+                $('#employees-list').html(html);
+            }
+        
+            // Закрытие модального окна
+            $('.close').on('click', function() {
+                modal.hide();
+            });
+        
+            $(window).on('click', function(event) {
+                if (event.target == modal[0]) {
+                    modal.hide();
+                }
+            });
+        
+            // Сохранение доступа
+            $('#save-access').on('click', function() {
+                const selectedUsers = [];
+                $('#employees-list input:checked').each(function() {
+                    selectedUsers.push($(this).val());
+                });
+                
+                hrApi('maps/'+currentMapId+'/access',{users:selectedUsers},'PUT').then(()=>modal.hide()).catch(showFailure);
+            });
+            
+            // Удаление карты
+            $(document).on('click', '.delete-map', function(e) {
+                e.preventDefault();
+                const mapId = $(this).data('map-id');
+                if (confirm('Вы уверены, что хотите удалить эту карту?')) {
+                    hrApi('maps/'+mapId,undefined,'DELETE').then(()=>location.reload()).catch(showFailure);
+                }
+            });
+            
+            // Показ/скрытие формы загрузки карты
+            $('#uploadMapBtn').on('click', function() {
+                $('#uploadMapForm').toggleClass('active');
+            });
+            
+            $('#cancelUpload').on('click', function() {
+                $('#uploadMapForm').removeClass('active');
+                $('#mapUploadForm')[0].reset();
+                $('#mapPreview').hide();
+            });
+            
+            // Предпросмотр изображения перед загрузкой
+            $('#mapImage').on('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        $('#mapPreview').attr('src', event.target.result).show();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Отправка формы загрузки карты
+            $('#mapUploadForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData();
+                formData.append('name', $('#mapName').val());
+                formData.append('image', $('#mapImage')[0].files[0]);
+                
+                hrApi('maps/uploads',formData).then(()=>location.reload()).catch(showFailure);
+            });
+        });
+    </script>
+<a class="back-home" data-home href="/">← В кабинет</a></body>
+</html>

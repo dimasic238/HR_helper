@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Helper · Кабинет</title>
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <style>
+        /* Стили остаются такими же как в предыдущей версии */
+        .tab-container { margin-top: 20px; }
+        .tab-buttons { display: flex; margin-bottom: 15px; }
+        .tab-btn { padding: 10px 20px; background: #f1f1f1; border: none; cursor: pointer; margin-right: 5px; }
+        .tab-btn.active { background: #4CAF50; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .action-btn { padding: 5px 10px; margin: 0 3px; cursor: pointer; border: none; border-radius: 3px; }
+        .delete-btn { background-color: #f44336; color: white; }
+        .reassign-btn { background-color: #2196F3; color: white; }
+        .modal { display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); }
+        .modal-content { background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 50%; }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .search-input { padding: 8px; width: 300px; margin-bottom: 15px; }
+    
+.tools{width:min(1160px,94%);margin:24px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px}
+.tools article{padding:20px;background:white;border-radius:12px;border:1px solid #dfe7e4}
+.tools h2{font-size:20px;margin-bottom:12px;color:#213b35}
+.tools a{display:block;color:#146149;font-weight:600;text-decoration:none;padding:6px 0}
+.tools a:first-of-type{background:#17694f;color:white;border-radius:7px;text-align:center;padding:10px;margin-bottom:7px}
+.tools a:hover{text-decoration:underline}
+</style>
+<link rel="stylesheet" href="/static/css/workspace.css?v=4">
+<script src="/static/script/api.js?v=4"></script>
+<script src="/static/script/render.js"></script></head>
+<body data-page="admin" data-role="hr">
+<aside class="rail" data-testid="sidebar">
+<a href="/hr" class="brand"><i>H</i>HR Helper</a>
+<small>Рабочее пространство</small>
+
+<a data-section="candidates" data-testid="nav-candidates" href="/hr#candidates"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M16 21v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 7 M18 14q4 1 4 6"/></svg>Мои кандидаты</a>
+<a data-section="resumes" data-testid="nav-resumes" href="/hr#resumes"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4h14v17H5z M9 2h6v4H9z M8 13l3 3 5-6"/></svg>Анкеты кандидатов</a>
+<a data-section="tests" data-testid="nav-tests" href="/hr#tests"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4h14v17H5z M9 2h6v4H9z M8 13l3 3 5-6"/></svg>Тесты</a>
+<a data-section="results" data-testid="nav-results" href="/hr#results"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 20V10 M12 20V4 M20 20v-7"/></svg>Результаты</a>
+<a data-section="maps" data-testid="nav-maps" href="/hr#maps"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/></svg>Карты офиса</a><a data-section="reports" data-testid="nav-reports" href="/hr#reports"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 20V10 M12 20V4 M20 20v-7"/></svg>Отчёты</a>
+<a data-section="notes" data-testid="nav-notes" href="/hr#notes"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4h14v17H5z M9 2h6v4H9z M8 13l3 3 5-6"/></svg>Заметки</a>
+<div class="account"><strong></strong><a data-testid="logout" href="/logout">Выйти из аккаунта</a></div>
+</aside>
+<main>
+<div class="welcome"><div><small>Кабинет HR</small><h1 id="title"></h1></div>
+<div class="quick"><a href="/create_map">Создать карту</a><a href="/create_test">＋ Создать тест</a></div></div>
+<div id="content" aria-live="polite" data-testid="section"></div>
+</main>
+<template id="overview-layout">
+<div class="metrics">
+
+<article><span>Пользователи</span><strong data-stat="total_users"></strong></article>
+
+<article><span>Кандидаты</span><strong data-stat="candidates"></strong></article>
+
+<article><span>HR-менеджеры</span><strong data-stat="hr_managers"></strong></article>
+
+<article><span>Сотрудники</span><strong data-stat="employees"></strong></article>
+</div>
+<section class="box"><div class="bar"><h2>Последние результаты</h2><a href="#results">Все результаты →</a></div><div id="recent"></div></section>
+</template>
+<div id="evaluationModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Оценка кандидата</h2>
+            <form id="evaluationForm">
+                <input type="hidden" id="candidateId">
+                <div class="form-group">
+                    <label for="position">Должность:</label>
+                    <input type="text" id="position" required>
+                </div>
+                <div class="form-group">
+                    <label for="creativity">Креативность (1-10):</label>
+                    <input type="number" id="creativity" min="1" max="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="tech_skills">Технические навыки (1-10):</label>
+                    <input type="number" id="tech_skills" min="1" max="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="communication">Коммуникация (1-10):</label>
+                    <input type="number" id="communication" min="1" max="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="time_management">Тайм-менеджмент (1-10):</label>
+                    <input type="number" id="time_management" min="1" max="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="teamwork">Работа в команде (1-10):</label>
+                    <input type="number" id="teamwork" min="1" max="10" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="button primary">Подтвердить</button>
+                    <button type="button" class="button" onclick="closeModal()">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <template id="notes-layout"><section id="notes" class="section">
+            <h2>Мои заметки</h2>
+            <button id="addNoteBtn" class="button primary">Добавить заметку</button>
+            
+            <div id="notesContainer" class="notes-container">
+                <!-- Заметки будут загружаться здесь -->
+            </div>
+            
+            <!-- Модальное окно для редактирования/создания заметки -->
+            <div id="noteModal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <h3 id="modalTitle">Новая заметка</h3>
+                    <form id="noteForm">
+                        <input type="hidden" id="noteId">
+                        <div class="form-group">
+                            <label for="noteTitleInput">Заголовок:</label>
+                            <input type="text" id="noteTitleInput" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="noteContentInput">Содержание:</label>
+                            <textarea id="noteContentInput" class="form-textarea" required></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="button primary">Сохранить</button>
+                            <button type="button" class="button secondary" id="cancelNoteBtn">Отмена</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section></template>
+<script src="/static/script/hr.js?v=4"></script></body></html>

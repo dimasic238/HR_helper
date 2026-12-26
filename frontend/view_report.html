@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><title>Отчёт</title><script src="/static/script/api.js"></script><script src="/static/script/render.js"></script><body style="font:16px system-ui;margin:3vw"><a data-home href="/hr">В кабинет</a><h1></h1><script>
+identityReady.then(()=>hrApi('reports/'+resourceId)).then(({report:r})=>{
+document.querySelector('h1').textContent=r.name;document.body.append(...reportControls(r));
+if(!r.is_binary){const frame=document.createElement('iframe');frame.setAttribute('sandbox','');frame.style='width:100%;height:75vh;border:0';frame.srcdoc="<meta http-equiv=Content-Security-Policy content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">"+new TextDecoder().decode(bytesOf(r.document_base64));document.body.append(frame);}
+}).catch(showFailure)</script>
