@@ -27,6 +27,7 @@ async function loadSection(){
         if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     });
     byId('title').textContent=document.querySelector('.rail a.active')?.textContent.trim() || 'Обзор найма';
+    document.querySelector('.quick a[href="/create_test"]').hidden=key==='maps';
     if(key==='overview')byId('title').textContent='Обзор найма';
     delete body.dataset.ready;body.setAttribute('aria-busy','true');body.dataset.section=key;body.textContent='Загрузка…';
     window.scrollTo(0,0);
@@ -49,9 +50,16 @@ async function loadSection(){
         body.replaceChildren(element('p',error.message),action('Повторить',loadSection));showFailure(error);
     }finally{if(token===generation)body.setAttribute('aria-busy','false');}
 }
+const pendingMutations = new Set();
 async function mutate(path,data,method='POST',done=loadSection){
+    const key=method+' '+path;
+    if(pendingMutations.has(key))return;
+    pendingMutations.add(key);
+    const button=document.activeElement?.closest?.('button');
+    if(button)button.disabled=true;
     try{const response=await hrApi(path,data,method);await done(response);}
     catch(error){showFailure(error);}
+    finally{pendingMutations.delete(key);if(button?.isConnected)button.disabled=false;}
 }
 function searchTable(input,id){
     const needle=byId(input).value.toLowerCase();

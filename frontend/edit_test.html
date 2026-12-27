@@ -6,9 +6,9 @@
     <title>Редактирование теста</title>
     <link rel="stylesheet" href="/static/css/edit_test.css">
     <script src="/static/script/jquery.min.js"></script>
-<link rel="stylesheet" href="/static/css/workspace.css?v=5">
-<script src="/static/script/api.js?v=5"></script>
-<script src="/static/script/render.js?v=5"></script></head>
+<link rel="stylesheet" href="/static/css/workspace.css?v=8">
+<script src="/static/script/api.js?v=8"></script>
+<script src="/static/script/render.js?v=6"></script></head>
 <body data-page="edit_test" data-role="">
 <div id="navigation"></div>
     <main data-testid="detail" aria-busy="true" id="detail">Загрузка…</main>
@@ -193,7 +193,7 @@
             // Отправка на сервер
             hrApi('tests/'+testId, {test_name: testName, test_description: testDescription, questions},'PUT')
                 .then(() => saved(homePath()+'#tests'))
-                .catch(error => alert(error.message));
+                .catch(showFailure);
 
         });
         

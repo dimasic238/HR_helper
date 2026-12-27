@@ -152,3 +152,93 @@ body[data-page] .audit-tabs button[aria-pressed=true]{color:white;background:#10
 .http-error{color:#a12739}.http-ok{color:#106957}
 .rail .account strong{overflow-wrap:anywhere}
 body[data-page] [hidden]{display:none!important}
+
+/* Mobile workspace layout */
+@media (max-width: 720px) {
+  html, body[data-page] { max-width: 100%; }
+  body[data-page] { overflow-x: clip; }
+  body[data-page=entry] { display: flex; justify-content: center; align-items: center; }
+  body[data-page=entry] .login-container { flex: 0 1 420px; width: 100%; min-width: 0; max-width: 100%; margin: 0; padding: 24px; }
+  body[data-page=map-editor] .editor-container { min-width: 0; max-width: 100%; }
+  body[data-page=map-editor] .drawing-area { width: 100%; min-width: 0; max-width: 100%; flex: 0 1 auto; height: min(60vh, 500px); }
+  body[data-page=map-editor] #drawing-canvas-container { min-width: 0; max-width: 100%; overflow: hidden; }
+  body[data-page=map-editor] #drawing-canvas { max-width: 100%; height: auto; }
+  body[data-page] :is(main, #content, #detail, .container, .box, .section, .tab-content, .table-container) { min-width: 0; max-width: 100%; }
+  body[data-page] :is(h1, h2, h3, p, td, th, .account strong) { overflow-wrap: anywhere; }
+  body[data-page=admin] main { width: 100%; padding: 18px 12px 50px; }
+  body[data-page=admin] .welcome { align-items: flex-start; }
+  body[data-page=admin] .welcome h1 { font-size: clamp(24px, 7vw, 30px); }
+  body[data-page=admin] .quick { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-page=admin] .quick a { min-width: 0; text-align: center; padding: 10px 6px; }
+  body[data-page=admin] :is(.box, .metrics article) { min-width: 0; padding: 14px; }
+  body[data-page=admin] .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-page=admin] .rail, body[data-role=admin] aside.rail { width: 100%; max-width: 100%; display: flex; flex-wrap: wrap; gap: 5px; overflow-x: clip; padding: 10px; }
+  body[data-page=admin] .rail .brand { flex: 1 1 50%; min-width: 0; }
+  body[data-page=admin] .rail .account { margin-left: auto; }
+  body[data-page=admin] .rail a[data-section] { white-space: normal; flex: 1 1 calc(50% - 5px); min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; padding: 8px; line-height: 1.25; }
+  body[data-page=admin] .rail a[data-section] svg { flex: 0 0 18px; margin: 0; }
+  body[data-page=admin] .score { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  body[data-page=admin] .score > * { min-width: 0; }
+  body[data-page] .table-container:has(td[data-label]) { width: 100%; overflow: visible; }
+  body[data-page] .table-container:has(td[data-label]) :is(table, tbody, tr, td) { display: block; width: 100%; min-width: 0; }
+  body[data-page] .table-container:has(td[data-label]) thead { display: none; }
+  body[data-page] .table-container:has(td[data-label]) tr { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 10px; padding: 10px; background: white; }
+  body[data-page] .table-container:has(td[data-label]) td { display: grid; grid-template-columns: minmax(0, 100px) minmax(0, 1fr); gap: 8px; padding: 8px 0; white-space: normal; overflow-wrap: anywhere; }
+  body[data-page] .table-container:has(td[data-label]) td:last-child { border: 0; }
+  body[data-page] .table-container:has(td[data-label]) td::before { content: attr(data-label); color: var(--muted); font-weight: 600; }
+  body[data-page] :is(input, select, textarea) { min-width: 0; }
+  body[data-page] :is(.modal-content, .test-card, .question-card, .map-card) { max-width: calc(100vw - 24px); }
+  body[data-page] :is(.assign-test-form, .test-actions, .form-actions) > * { min-width: 0; max-width: 100%; }
+  body[data-page] :is(.map-image, img, canvas, svg) { max-width: 100%; }
+}
+@media (max-width: 360px) {
+  body[data-page=admin] .rail a[data-section] { flex-basis: 100%; }
+  body[data-page=admin] .quick { grid-template-columns: 1fr; }
+}
+
+body[data-page] button[aria-busy=true]{opacity:.65;cursor:progress}
+
+.mobile-bar,#sections{background:#132b40;color:white}
+.mobile-bar{display:flex;align-items:center;gap:12px;padding:7px 12px;position:sticky;top:0;z-index:205;width:100%;flex:none}
+.mobile-bar .brand{color:white;font-size:19px}
+.mobile-bar button,#sections>button{display:grid;place-items:center;width:44px;height:44px;color:white;background:#234357;border:0;border-radius:12px;font-size:28px;cursor:pointer;margin:0;padding:0}
+#sections{position:fixed;inset:0 auto 0 0;margin:0;padding:0;border:none;width:min(330px,88vw);height:100dvh;max-height:100%;overscroll-behavior:contain}
+#sections::backdrop{background:#07192999}
+html:has(#sections[open]){overflow:hidden}
+#sections>button{position:absolute;right:12px;top:10px;z-index:2}
+#sections aside.rail{display:flex;position:static;width:100%;min-height:100%;flex-flow:column nowrap;align-items:stretch;justify-content:flex-start;padding:12px 14px 22px;gap:4px;overflow:visible}
+#sections .rail .brand{margin:0 44px 12px 4px;flex:none}
+#sections .rail a:not(.brand){display:flex;align-items:center;white-space:normal;flex:none;text-align:left;gap:12px;padding:10px 12px;min-height:44px;font-size:15px}
+#sections .rail svg{margin:0}
+#sections .account{margin-top:auto;border-top:1px solid #ffffff30;padding-top:10px}
+#sections .account strong{display:block;color:white;text-align:left}
+@media(max-width:1000px){
+ body[data-page]:has(.mobile-bar){display:block;padding:0}
+ body[data-page] .quick a:only-child,body[data-page] .quick:has([hidden]) a:first-child{grid-column:1/-1;background:var(--accent);color:white}
+}
+@media(min-width:1001px){body[data-role=hr]:has(aside.rail){padding-left:228px}}
+
+#drawing-canvas{touch-action:none;user-select:none;cursor:crosshair}
+#undo:disabled{opacity:.55}
+body[data-page=map-editor] .colors .option{width:36px;height:36px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #cdd8e3}
+body[data-page=map-editor] .colors .options{display:flex;flex-wrap:wrap;gap:10px}
+#color-picker{width:100%;height:100%;padding:0;border:none}
+@media(max-width:768px){
+ body[data-page=map-editor] .container{padding:12px}
+ #editor-title{font-size:23px;margin:6px 0 12px}
+ body[data-page=map-editor] .editor-container{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ body[data-page=map-editor] .tools-board{display:contents}
+ .tools-board :is(.row,.form-group,.upload-container){margin:0;padding:0;border:0}
+ .tools-board .title{display:none}
+ .tools-board .options,.tools-board .buttons{display:flex;flex-flow:row wrap;gap:6px}
+ .tools-board .option{margin:0;background:white;min-height:40px;padding:7px;font-size:14px}
+ .tools-board .option.active{background:#106957;color:white}
+ .tools-board .option:has(#size-slider){flex:1;min-width:94px}
+ #size-slider{width:100%;margin:0;accent-color:#106957}
+ .tools-board .buttons{order:2}
+ .tools-board .buttons button{flex:1 1 115px;min-height:44px}
+ .tools-board .save-map{flex-basis:100%}
+ body[data-page=map-editor] .editor-container .drawing-area{width:100%;height:auto;aspect-ratio:4/3;max-height:60dvh;min-height:0;order:1}
+ #drawing-canvas-container{position:absolute;inset:0}
+ .editor-container::after{content:"Рисуйте пальцем на холсте. Для прокрутки проведите рядом с ним.";order:3;color:var(--muted);font-size:13px}
+}

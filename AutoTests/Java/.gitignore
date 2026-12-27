@@ -1,0 +1,5 @@
+target/
+*.log
+report.html
+.idea/
+*.iml

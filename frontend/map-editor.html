@@ -229,9 +229,9 @@
             }
         }
     </style>
-<link rel="stylesheet" href="/static/css/workspace.css?v=5">
-<script src="/static/script/api.js?v=5"></script>
-<script src="/static/script/render.js?v=5"></script></head>
+<link rel="stylesheet" href="/static/css/workspace.css?v=8">
+<script src="/static/script/api.js?v=8"></script>
+<script src="/static/script/render.js?v=6"></script></head>
 <body data-page="map-editor" data-role="">
 <div id="navigation"></div>
     <div class="container">
@@ -312,6 +312,7 @@
                     </ul>
                 </div>
                 <div class="row buttons">
+                    <button id="undo" class="button secondary" disabled>Отменить штрих</button>
                     <button class="clear-canvas">Очистить холст</button>
                     <button class="save-map">Сохранить карту</button>
                 </div>
@@ -345,7 +346,7 @@
             
             // Параметры рисования
             let prevMouseX, prevMouseY, snapshot,
-                isDrawing = false,
+
                 selectedTool = "brush",
                 brushWidth = 5,
                 selectedColor = "#000",
@@ -397,8 +398,8 @@
             // Функция для получения точных координат курсора на холсте
             const getCanvasCoordinates = (e) => {
                 const rect = canvas.getBoundingClientRect();
-                const x = (e.clientX - rect.left) / scale;
-                const y = (e.clientY - rect.top) / scale;
+                const x = (e.clientX - rect.left) * canvas.width / rect.width;
+                const y = (e.clientY - rect.top) * canvas.height / rect.height;
                 
                 return { 
                     x: Math.max(0, Math.min(x, originalWidth)),
@@ -424,6 +425,7 @@
                 // Начальный размер холста
                 originalWidth = 800;
                 originalHeight = 600;
+                document.getElementById('undo').disabled=true;
                 canvas.width = originalWidth;
                 canvas.height = originalHeight;
                 setCanvasBackground();
@@ -443,7 +445,8 @@
                     img.onload = function() {
                         originalWidth = img.width;
                         originalHeight = img.height;
-                        canvas.width = originalWidth;
+                        document.getElementById('undo').disabled=true;
+                canvas.width = originalWidth;
                         canvas.height = originalHeight;
                         setCanvasBackground();
                         ctx.drawImage(img, 0, 0);
@@ -466,7 +469,8 @@
                         img.onload = function() {
                             originalWidth = img.width;
                             originalHeight = img.height;
-                            canvas.width = originalWidth;
+                            document.getElementById('undo').disabled=true;
+                canvas.width = originalWidth;
                             canvas.height = originalHeight;
                             setCanvasBackground();
                             ctx.drawImage(img, 0, 0);
@@ -539,7 +543,8 @@
             // Очистка холста
             clearCanvas.addEventListener("click", () => {
                 if (confirm("Вы уверены, что хотите очистить холст?")) {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    setCanvasBackground();
+                    undo.disabled=true;
                     setCanvasBackground();
                 }
             });
@@ -570,51 +575,65 @@
                 });
             });
             
-            // Начало рисования
-            const startDraw = (e) => {
-                isDrawing = true;
-                const coords = getCanvasCoordinates(e);
-                prevMouseX = coords.x;
-                prevMouseY = coords.y;
-                ctx.beginPath();
-                ctx.lineWidth = brushWidth;
-                ctx.strokeStyle = selectedColor;
-                ctx.fillStyle = selectedColor;
-                snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const undo=document.getElementById('undo');
+            let pointer=null;
+            undo.onclick=()=>{
+                if(pointer!==null || !snapshot)return;
+                ctx.putImageData(snapshot,0,0);
+                snapshot=null;
+                undo.disabled=true;
+            };
+            // Touch browsers can suppress the click immediately after a drag.
+            for(const control of [undo,...toolBtns,...document.querySelectorAll('.colors .option:not(:has(input))')]){
+                control.addEventListener('pointerup',e=>{
+                    if(e.pointerType==='touch' && e.isPrimary && control.contains(document.elementFromPoint(e.clientX,e.clientY)))control.click();
+                });
             }
-            
-            // Процесс рисования
-            const drawing = (e) => {
-                if (!isDrawing) return;
-                
-                const coords = getCanvasCoordinates(e);
-                
-                ctx.putImageData(snapshot, 0, 0);
-                
-                if (selectedTool === "brush" || selectedTool === "eraser") {
-                    ctx.strokeStyle = selectedTool === "eraser" ? "#fff" : selectedColor;
-                    ctx.lineTo(coords.x, coords.y);
+            const freehand=()=>selectedTool==='brush'||selectedTool==='eraser';
+            function paint(e){
+                if(pointer!==e.pointerId)return;
+                if(freehand()){
+                    const {x,y}=getCanvasCoordinates(e);
+                    ctx.beginPath();
+                    ctx.moveTo(prevMouseX,prevMouseY);
+                    ctx.lineTo(x,y);
                     ctx.stroke();
-                } else if (selectedTool === "rectangle") {
-                    drawRect(e);
-                } else if (selectedTool === "circle") {
-                    drawCircle(e);
-                } else if (selectedTool === "triangle") {
-                    drawTriangle(e);
+                    prevMouseX=x;
+                    prevMouseY=y;
+                }else{
+                    ctx.putImageData(snapshot,0,0);
+                    const shapes={rectangle:drawRect,circle:drawCircle,triangle:drawTriangle};
+                    shapes[selectedTool](e);
                 }
             }
-            
-            // Окончание рисования
-            const endDrawing = () => {
-                isDrawing = false;
+            canvas.addEventListener('pointerdown',e=>{
+                if(pointer!==null || !e.isPrimary || e.button!==0)return;
+                canvas.setPointerCapture(e.pointerId);
+                pointer=e.pointerId;
+                const {x,y}=getCanvasCoordinates(e);
+                prevMouseX=x;
+                prevMouseY=y;
+                snapshot=ctx.getImageData(0,0,canvas.width,canvas.height);
+                undo.disabled=true;
+                ctx.lineCap=ctx.lineJoin='round';
+                ctx.lineWidth=Number(brushWidth);
+                ctx.strokeStyle=ctx.fillStyle=selectedTool==='eraser'?'#fff':selectedColor;
+                if(freehand()){
+                    ctx.beginPath();
+                    ctx.arc(x,y,ctx.lineWidth/2,0,Math.PI*2);
+                    ctx.fill();
+                }
+            });
+            canvas.addEventListener('pointermove',paint);
+            function finish(e){
+                if(pointer!==e.pointerId)return;
+                if(e.type==='pointerup')paint(e);
+                else ctx.putImageData(snapshot,0,0);
+                pointer=null;
+                undo.disabled=e.type!=='pointerup';
             }
-            
-            // Назначение обработчиков событий
-            canvas.addEventListener("mousedown", startDraw);
-            canvas.addEventListener("mousemove", drawing);
-            canvas.addEventListener("mouseup", endDrawing);
-            canvas.addEventListener("mouseout", endDrawing);
-            
+            for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,finish);
+            new ResizeObserver(fitCanvasToContainer).observe(canvasContainer);
             // Обработка изменения размера окна
             window.addEventListener('resize', fitCanvasToContainer);
             

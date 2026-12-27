@@ -423,9 +423,9 @@
             }
         }
     </style>
-<link rel="stylesheet" href="/static/css/workspace.css?v=5">
-<script src="/static/script/api.js?v=5"></script>
-<script src="/static/script/render.js?v=5"></script></head>
+<link rel="stylesheet" href="/static/css/workspace.css?v=8">
+<script src="/static/script/api.js?v=8"></script>
+<script src="/static/script/render.js?v=6"></script></head>
 <body data-page="report_editor" data-role="hr">
     <div class="editor-container">
         <input type="text" id="reportTitle" class="report-title" placeholder="Введите название отчета">
@@ -781,10 +781,7 @@
                         alert('Ошибка при сохранении отчета: ' + (data.error || 'Неизвестная ошибка'));
                     }
                 })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Произошла ошибка при сохранении отчета');
-                });
+                .catch(showFailure);
             });
             
             // Экспорт в Word

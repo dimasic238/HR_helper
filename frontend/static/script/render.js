@@ -19,7 +19,7 @@ function table(labels,rows){
  const body=t.createTBody();
  for(const row of rows){
    const tr=body.insertRow();
-   for(const v of row)tr.insertCell().append(v??'—');
+   for(const [index,v] of row.entries()){const cell=tr.insertCell();cell.dataset.label=labels[index];cell.append(v??'—');}
  }
  search.oninput=()=>{for(const r of body.rows)r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase());};
  wrap.append(t);
